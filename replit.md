@@ -38,10 +38,12 @@ Preferred communication style: Simple, everyday language.
 - **Token Distribution**: Automated token transfers with proper error handling and retry logic
 
 ## Business Logic
-- **Eligibility System**: Requires minimum 98 transactions for qualification
+- **Eligibility System**: Requires minimum 98 transactions for regular users, 1000+ for VIP status
 - **Rate Limiting**: 24-hour cooldown period between claims per wallet
-- **Amount Control**: Fixed 10 SOM tokens per successful claim
+- **Amount Control**: 0.5 STT for regular users, 1 STT for VIP users
+- **Balance Limits**: Regular users max 6 STT, VIP users max 200 STT
 - **Status Tracking**: Real-time monitoring of faucet balance and operational status
+- **Security**: No eligibility criteria exposed on frontend to prevent abuse
 
 ## Security & Validation
 - **Input Validation**: Zod schemas for all API endpoints and form inputs

@@ -3,7 +3,7 @@ import { web3Service } from './web3';
 
 export class FaucetService {
   private readonly CLAIM_AMOUNT_REGULAR = "0.5"; // 0.5 STT tokens
-  private readonly CLAIM_AMOUNT_VIP = "0.5"; // 0.5 STT tokens for VIP (same as regular)
+  private readonly CLAIM_AMOUNT_VIP = "1"; // 1 STT tokens for VIP
   private readonly MIN_TRANSACTIONS = 98;
   private readonly VIP_TRANSACTIONS = 1000; // VIP tier threshold
   private readonly COOLDOWN_HOURS = 24;
@@ -31,11 +31,10 @@ export class FaucetService {
     const claimAmount = isVip ? this.CLAIM_AMOUNT_VIP : this.CLAIM_AMOUNT_REGULAR;
     
     if (transactionCount < this.MIN_TRANSACTIONS) {
-      const needed = this.MIN_TRANSACTIONS - transactionCount;
       return {
         isEligible: false,
-        reason: `Need ${needed} more transactions (${transactionCount}/${this.MIN_TRANSACTIONS})`,
-        detailedReason: `Your wallet has ${transactionCount} transactions but needs at least ${this.MIN_TRANSACTIONS} to be eligible for the faucet. Please make ${needed} more transactions and try again.`,
+        reason: "Wallet not eligible for claims",
+        detailedReason: "Your wallet doesn't meet the requirements for claiming test tokens. Please use your wallet more and try again later.",
         transactionCount,
         isVip: false,
         claimAmount: this.CLAIM_AMOUNT_REGULAR,
@@ -50,10 +49,8 @@ export class FaucetService {
     if (balanceNum > maxAllowed) {
       return {
         isEligible: false,
-        reason: `Balance too high: ${balanceNum.toFixed(2)}/${maxAllowed} STT`,
-        detailedReason: isVip 
-          ? `VIP wallets (1000+ transactions) can have up to ${this.VIP_MAX_BALANCE} STT, but your wallet has ${balanceNum.toFixed(2)} STT. Please use some tokens first.`
-          : `Regular wallets (98-999 transactions) can have up to ${this.MAX_BALANCE} STT, but your wallet has ${balanceNum.toFixed(2)} STT. Please use some tokens first.`,
+        reason: "Sufficient balance detected",
+        detailedReason: "Your wallet already has enough test tokens. Please use your existing tokens before claiming more.",
         transactionCount,
         walletBalance,
         isVip,
@@ -71,8 +68,8 @@ export class FaucetService {
         const hoursLeft = Math.ceil((cooldownEnd.getTime() - new Date().getTime()) / (1000 * 60 * 60));
         return {
           isEligible: false,
-          reason: `Cooldown: ${hoursLeft}h remaining`,
-          detailedReason: `You can claim again in ${hoursLeft} hour(s). Each wallet can only claim once every 24 hours to prevent abuse.`,
+          reason: `Please wait ${hoursLeft}h before next claim`,
+          detailedReason: `You can claim again in ${hoursLeft} hour(s). Please wait before making another claim.`,
           transactionCount,
           walletBalance,
           isVip,

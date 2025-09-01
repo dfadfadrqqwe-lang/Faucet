@@ -124,7 +124,7 @@ export function ClaimSection() {
             ) : (
               <Coins className="w-8 h-8 mr-4" />
             )}
-            Claim 0.5 STT
+            {walletStatus.isVip ? 'Claim 1 STT' : 'Claim 0.5 STT'}
           </Button>
         </div>
 
