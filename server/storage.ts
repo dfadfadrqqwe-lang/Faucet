@@ -33,6 +33,14 @@ export interface IStorage {
     tokensDistributed: string;
     todayClaims: number;
   }>;
+  
+  // Leaderboard
+  getLeaderboard(limit?: number): Promise<{
+    walletAddress: string;
+    totalClaims: number;
+    totalAmount: string;
+    lastClaimAt: Date | null;
+  }[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -198,6 +206,33 @@ export class DatabaseStorage implements IStorage {
       tokensDistributed: String(tokensResult[0]?.total) || "0",
       todayClaims: todayClaimsResult[0]?.count || 0,
     };
+  }
+
+  async getLeaderboard(limit: number = 1000): Promise<{
+    walletAddress: string;
+    totalClaims: number;
+    totalAmount: string;
+    lastClaimAt: Date | null;
+  }[]> {
+    const leaderboardResult = await db
+      .select({
+        walletAddress: claims.walletAddress,
+        totalClaims: count(),
+        totalAmount: sql`COALESCE(SUM(CAST(amount AS DECIMAL)), 0)`,
+        lastClaimAt: sql`MAX(created_at)`,
+      })
+      .from(claims)
+      .where(eq(claims.status, 'success'))
+      .groupBy(claims.walletAddress)
+      .orderBy(sql`SUM(CAST(amount AS DECIMAL)) DESC`, sql`COUNT(*) DESC`)
+      .limit(limit);
+
+    return leaderboardResult.map(row => ({
+      walletAddress: row.walletAddress,
+      totalClaims: row.totalClaims,
+      totalAmount: String(row.totalAmount),
+      lastClaimAt: row.lastClaimAt ? new Date(row.lastClaimAt as string) : null,
+    }));
   }
 }
 

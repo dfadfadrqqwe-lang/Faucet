@@ -11,7 +11,14 @@ export function ClaimsChart() {
   const [period, setPeriod] = useState("7");
 
   const { data: chartData, isLoading } = useQuery<ChartData[]>({
-    queryKey: ['/api/stats/chart', { days: parseInt(period) }],
+    queryKey: ['/api/stats/chart', period],
+    queryFn: async () => {
+      const response = await fetch(`/api/stats/chart?days=${period}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch chart data');
+      }
+      return response.json();
+    },
     refetchInterval: 1000, // Refresh every second
   });
 

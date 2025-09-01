@@ -96,12 +96,22 @@ export function RecentActivity() {
                   recentClaims.map((claim) => (
                     <tr key={claim.id} className="border-b border-border hover:bg-muted/30" data-testid={`row-claim-${claim.id}`}>
                       <td className="p-4">
-                        <span className="font-mono text-sm">
-                          {claim.walletAddress.slice(0, 6)}...{claim.walletAddress.slice(-4)}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-sm">
+                            {claim.walletAddress.slice(0, 6)}...{claim.walletAddress.slice(-4)}
+                          </span>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 px-2 text-xs"
+                            onClick={() => window.open(`https://shannon-explorer.somnia.network/address/${claim.walletAddress}`, '_blank')}
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                          </Button>
+                        </div>
                       </td>
                       <td className="p-4">
-                        <span className="font-semibold">{claim.amount} SOM</span>
+                        <span className="font-semibold">{claim.amount} STT</span>
                       </td>
                       <td className="p-4">
                         <span className="text-muted-foreground text-sm">
@@ -117,7 +127,7 @@ export function RecentActivity() {
                       <td className="p-4">
                         {claim.transactionHash ? (
                           <a 
-                            href={`https://explorer.somnia.network/tx/${claim.transactionHash}`}
+                            href={`https://shannon-explorer.somnia.network/tx/${claim.transactionHash}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="font-mono text-xs text-primary hover:underline flex items-center"

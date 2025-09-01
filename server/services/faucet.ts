@@ -5,7 +5,7 @@ export class FaucetService {
   private readonly CLAIM_AMOUNT_REGULAR = "0.5"; // 0.5 STT tokens
   private readonly CLAIM_AMOUNT_VIP = "2"; // 2 STT tokens for VIP
   private readonly MIN_TRANSACTIONS = 98;
-  private readonly VIP_TRANSACTIONS = 300; // VIP tier threshold
+  private readonly VIP_TRANSACTIONS = 1000; // VIP tier threshold
   private readonly COOLDOWN_HOURS = 24;
   private readonly MAX_BALANCE = 6; // 6 STT maximum balance for regular users
   private readonly VIP_MAX_BALANCE = 100; // 100 STT maximum balance for VIP users

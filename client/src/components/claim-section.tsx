@@ -92,7 +92,7 @@ export function ClaimSection() {
           <h2 className="text-3xl font-bold text-foreground mb-4">Claim Test Tokens</h2>
           <p className="text-muted-foreground text-lg">
             Get Somnia testnet tokens for development and testing. 
-            Regular users (98-299 tx): 0.5 STT, balance ≤6 STT. VIP users (300+ tx): 2 STT, balance ≤100 STT. 24-hour cooldown applies.
+            Regular users (98-999 tx): 0.5 STT, balance ≤6 STT. VIP users (1000+ tx): 2 STT, balance ≤100 STT. 24-hour cooldown applies.
           </p>
         </div>
 

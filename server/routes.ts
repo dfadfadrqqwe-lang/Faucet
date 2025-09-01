@@ -96,6 +96,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get leaderboard - top 1000 wallets by total claim amount
+  app.get("/api/leaderboard", async (req, res) => {
+    try {
+      const limit = Math.min(parseInt(req.query.limit as string) || 1000, 1000);
+      const leaderboard = await storage.getLeaderboard(limit);
+      res.json(leaderboard);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get leaderboard" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

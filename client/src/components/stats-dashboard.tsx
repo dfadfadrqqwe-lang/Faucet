@@ -1,7 +1,9 @@
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
-import { TrendingUp, Users, Calendar, Coins, Clock, CheckCircle } from "lucide-react";
+import { TrendingUp, Users, Calendar, Coins, Clock, CheckCircle, Trophy } from "lucide-react";
 import { Stats, FaucetStatus } from "@/types/faucet";
+import { Link } from "wouter";
 
 export function StatsDashboard() {
   const { data: stats, isLoading: statsLoading } = useQuery<Stats>({
@@ -113,14 +115,14 @@ export function StatsDashboard() {
             <div className="flex items-start">
               <span className="w-5 h-5 text-blue-500 mr-3 mt-0.5">👤</span>
               <div>
-                <div className="font-medium text-foreground">Regular Users (98-299 tx)</div>
+                <div className="font-medium text-foreground">Regular Users (98-999 tx)</div>
                 <div className="text-sm text-muted-foreground">0.5 STT per claim, balance ≤6 STT</div>
               </div>
             </div>
             <div className="flex items-start">
               <span className="w-5 h-5 text-purple-500 mr-3 mt-0.5">⭐</span>
               <div>
-                <div className="font-medium text-foreground">VIP Users (300+ tx)</div>
+                <div className="font-medium text-foreground">VIP Users (1000+ tx)</div>
                 <div className="text-sm text-muted-foreground">2 STT per claim, balance ≤100 STT</div>
               </div>
             </div>
@@ -138,6 +140,25 @@ export function StatsDashboard() {
                 <div className="text-sm text-muted-foreground">IP and wallet tracking enabled</div>
               </div>
             </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Leaderboard Card */}
+      <Card className="bg-card shadow-sm">
+        <CardContent className="p-6">
+          <div className="text-center">
+            <Trophy className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-foreground mb-2">Top Claimers</h3>
+            <p className="text-muted-foreground text-sm mb-4">
+              See who's leading the testnet token race
+            </p>
+            <Link href="/leaderboard">
+              <Button className="w-full" data-testid="button-view-leaderboard">
+                <Trophy className="w-4 h-4 mr-2" />
+                View Leaderboard
+              </Button>
+            </Link>
           </div>
         </CardContent>
       </Card>
