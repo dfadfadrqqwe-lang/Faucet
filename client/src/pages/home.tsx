@@ -1,11 +1,7 @@
 import { WalletConnection } from "@/components/wallet-connection";
 import { ClaimSection } from "@/components/claim-section";
-import { ClaimsChart } from "@/components/claims-chart";
-import { RecentActivity } from "@/components/recent-activity";
-import { StatsDashboard } from "@/components/stats-dashboard";
 import { Card, CardContent } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
-import { TrendingUp, Users, Calendar, Coins } from "lucide-react";
 import { Stats } from "@/types/faucet";
 
 export default function Home() {
@@ -56,98 +52,17 @@ export default function Home() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Hero Section */}
-        <div className="grid lg:grid-cols-3 gap-8 mb-12">
-          <div className="lg:col-span-2">
-            <ClaimSection />
-          </div>
-          <div>
-            <StatsDashboard />
-          </div>
+        {/* Main Claim Section */}
+        <div className="max-w-2xl mx-auto mb-16">
+          <ClaimSection />
         </div>
 
-        {/* Stats Section */}
-        <div className="mb-12">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h2 className="text-2xl font-bold text-foreground">Faucet Analytics</h2>
-              <p className="text-muted-foreground">Real-time statistics and usage trends</p>
-            </div>
-          </div>
-
-          {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <Card className="bg-card shadow-sm">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-muted-foreground text-sm font-medium">Total Claims</p>
-                    <p className="text-3xl font-bold text-foreground" data-testid="text-total-claims">
-                      {isLoading ? '...' : formatNumber(stats?.totalClaims || 0)}
-                    </p>
-                  </div>
-                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <TrendingUp className="w-6 h-6 text-blue-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card shadow-sm">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-muted-foreground text-sm font-medium">Unique Wallets</p>
-                    <p className="text-3xl font-bold text-foreground" data-testid="text-unique-wallets">
-                      {isLoading ? '...' : formatNumber(stats?.uniqueWallets || 0)}
-                    </p>
-                  </div>
-                  <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                    <Users className="w-6 h-6 text-purple-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card shadow-sm">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-muted-foreground text-sm font-medium">Today's Claims</p>
-                    <p className="text-3xl font-bold text-foreground" data-testid="text-daily-claims">
-                      {isLoading ? '...' : (stats?.todayClaims || 0)}
-                    </p>
-                  </div>
-                  <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                    <Calendar className="w-6 h-6 text-green-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card shadow-sm">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-muted-foreground text-sm font-medium">Tokens Distributed</p>
-                    <p className="text-3xl font-bold text-foreground" data-testid="text-tokens-distributed">
-                      {isLoading ? '...' : `${formatTokens(stats?.tokensDistributed || '0')}`}
-                    </p>
-                  </div>
-                  <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
-                    <Coins className="w-6 h-6 text-orange-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Claims Chart */}
-          <ClaimsChart />
+        {/* Simple Stats */}
+        <div className="text-center text-muted-foreground">
+          <p className="text-sm">
+            {isLoading ? 'Loading...' : `${formatNumber(stats?.totalClaims || 0)} total claims · ${formatNumber(stats?.uniqueWallets || 0)} wallets served`}
+          </p>
         </div>
-
-        {/* Recent Activity */}
-        <RecentActivity />
       </main>
 
       {/* Footer */}

@@ -88,144 +88,83 @@ export function ClaimSection() {
   return (
     <Card className="bg-card shadow-sm">
       <CardContent className="p-8">
-        <div className="text-center mb-8">
-          <h2 className="text-3xl font-bold text-foreground mb-4">Claim Test Tokens</h2>
-          <p className="text-muted-foreground text-lg">
-            Get Somnia testnet tokens for development and testing. 
-            Regular users (98-999 tx): 0.5 STT, balance ≤6 STT. VIP users (1000+ tx): 2 STT, balance ≤100 STT. 24-hour cooldown applies.
-          </p>
+        <div className="text-center mb-12">
+          <h2 className="text-4xl font-bold text-foreground mb-6">Claim Test Tokens</h2>
+          <div className="text-lg text-muted-foreground space-y-2">
+            <p><span className="font-semibold">Regular-</span> 98&lt;299tx</p>
+            <p><span className="font-semibold">VIP users</span> 300+</p>
+          </div>
         </div>
 
-        {/* Wallet Status Section */}
-        <div className="bg-muted rounded-lg p-6 mb-6">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-foreground">Wallet Status</h3>
-            <div className={`w-2 h-2 rounded-full ${eligibilityStatus.indicator}`}></div>
-          </div>
-          
-          <div className="space-y-3">
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground">Connected Wallet:</span>
-              <span className="font-mono text-sm bg-card px-3 py-1 rounded" data-testid="text-wallet-address">
-                {walletStatus.address ? 
-                  `${walletStatus.address.slice(0, 6)}...${walletStatus.address.slice(-4)}` : 
-                  'Not connected'
-                }
-              </span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground">Transaction Count:</span>
-              <span className="font-semibold" data-testid="text-transaction-count">
-                {walletStatus.transactionCount ?? 'N/A'}
-              </span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground">Wallet Balance:</span>
-              <span className="font-semibold" data-testid="text-wallet-balance">
-                {walletStatus.walletBalance ? `${parseFloat(walletStatus.walletBalance).toFixed(2)} STT` : 'N/A'}
-              </span>
-            </div>
-            {walletStatus.connected && (
-              <div className="flex justify-between items-center">
-                <span className="text-muted-foreground">User Tier:</span>
-                <span className={`font-semibold ${walletStatus.isVip ? 'text-purple-600' : 'text-blue-600'}`} data-testid="text-user-tier">
-                  {walletStatus.isVip ? '🌟 VIP User' : '👤 Regular User'}
-                </span>
-              </div>
-            )}
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground">Eligibility:</span>
-              <div className="flex items-center">
-                <StatusIcon className={`w-4 h-4 mr-2 ${eligibilityStatus.color}`} />
-                <span className={`font-medium ${eligibilityStatus.color}`} data-testid="text-eligibility-status">
-                  {eligibilityStatus.text}
-                </span>
-              </div>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground">Next Claim Available:</span>
-              <span className="font-medium" data-testid="text-next-claim-time">
-                {formatNextClaimTime(walletStatus.nextClaimTime)}
+
+        {/* Wallet Status */}
+        {walletStatus.connected && (
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center space-x-3 bg-muted rounded-full px-6 py-3">
+              <StatusIcon className={`w-5 h-5 ${eligibilityStatus.color}`} />
+              <span className={`font-medium ${eligibilityStatus.color}`} data-testid="text-eligibility-status">
+                {walletStatus.isVip ? 'VIP User' : 'Regular User'} - {eligibilityStatus.text}
               </span>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Claim Button */}
         <div className="text-center">
           <Button
             onClick={() => claimMutation.mutate()}
-            disabled={!walletStatus.connected || !walletStatus.isEligible || claimMutation.isPending}
-            className="bg-primary text-primary-foreground px-8 py-4 text-lg font-semibold hover:bg-primary/90 disabled:opacity-50 w-full sm:w-auto"
+            disabled={!walletStatus.connected || !walletStatus.isEligible || claimMutation.isPending || (walletStatus.nextClaimTime && new Date() < walletStatus.nextClaimTime)}
+            className="bg-primary text-primary-foreground px-12 py-6 text-xl font-semibold hover:bg-primary/90 disabled:opacity-50 min-w-[200px]"
             data-testid="button-claim-tokens"
           >
             {claimMutation.isPending ? (
-              <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+              <Loader2 className="w-6 h-6 mr-3 animate-spin" />
             ) : (
-              <Coins className="w-5 h-5 mr-2" />
+              <Coins className="w-6 h-6 mr-3" />
             )}
-            Claim Test Tokens
+            Claim Tokens
           </Button>
-          <p className="text-sm text-muted-foreground mt-3">
-            You will receive {walletStatus.claimAmount || '0.5'} STT from: 
-            <span className="font-mono text-xs bg-muted px-2 py-1 rounded ml-1">
-              0x9dda8bf548669e939359acce2b61df18dfbb0f88
-            </span>
-          </p>
         </div>
 
         {/* Status Messages */}
         {lastClaimResult && (
-          <div className="mt-6">
+          <div className="mt-8">
             {lastClaimResult.success ? (
-              <div className="bg-green-50 border border-green-200 rounded-lg p-4" data-testid="message-success">
-                <div className="flex items-center">
-                  <CheckCircle className="w-5 h-5 text-green-500 mr-2" />
-                  <span className="text-green-700 font-medium">Tokens claimed successfully! Transaction hash: </span>
-                  <span className="font-mono text-xs bg-green-100 px-2 py-1 rounded ml-2">
-                    {lastClaimResult.transactionHash?.slice(0, 10)}...
-                  </span>
+              <div className="bg-green-50 border border-green-200 rounded-lg p-6 text-center" data-testid="message-success">
+                <CheckCircle className="w-8 h-8 text-green-500 mx-auto mb-3" />
+                <div className="text-green-700 font-medium mb-2">Tokens claimed successfully!</div>
+                <div className="font-mono text-sm bg-green-100 px-4 py-2 rounded inline-block">
+                  {lastClaimResult.transactionHash}
                 </div>
               </div>
             ) : (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-4" data-testid="message-error">
-                <div className="flex items-center">
-                  <AlertTriangle className="w-5 h-5 text-red-500 mr-2" />
-                  <span className="text-red-700 font-medium">{lastClaimResult.error}</span>
+              <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center" data-testid="message-error">
+                <AlertTriangle className="w-8 h-8 text-red-500 mx-auto mb-3" />
+                <div className="text-red-700 font-medium">
+                  {lastClaimResult.error}
+                  {lastClaimResult.error?.includes('Cooldown') && (
+                    <div className="text-sm mt-2 opacity-75">
+                      24-hour cooldown period applies to prevent abuse
+                    </div>
+                  )}
                 </div>
               </div>
             )}
           </div>
         )}
 
-        {/* Enhanced Eligibility Feedback */}
-        {walletStatus.connected && walletStatus.eligibilityReason && (
-          <div className="mt-6">
-            <div className={`rounded-lg p-4 border ${
-              walletStatus.isEligible 
-                ? 'bg-green-50 border-green-200' 
-                : 'bg-orange-50 border-orange-200'
-            }`}>
-              <div className="flex items-start">
-                <div className={`w-5 h-5 mt-0.5 mr-3 ${
-                  walletStatus.isEligible ? 'text-green-500' : 'text-orange-500'
-                }`}>
-                  {walletStatus.isEligible ? '✅' : '⚠️'}
-                </div>
-                <div className="flex-1">
-                  <div className={`font-medium ${
-                    walletStatus.isEligible ? 'text-green-800' : 'text-orange-800'
-                  }`}>
-                    {walletStatus.eligibilityReason}
+        {/* Simplified Eligibility Feedback */}
+        {walletStatus.connected && !walletStatus.isEligible && walletStatus.eligibilityReason && (
+          <div className="mt-8">
+            <div className="bg-orange-50 border border-orange-200 rounded-lg p-6 text-center">
+              <AlertTriangle className="w-8 h-8 text-orange-500 mx-auto mb-3" />
+              <div className="text-orange-800 font-medium">
+                {walletStatus.eligibilityReason}
+                {walletStatus.eligibilityReason?.includes('Cooldown') && (
+                  <div className="text-sm mt-2 opacity-75">
+                    24-hour cooldown period applies to prevent abuse
                   </div>
-                  {walletStatus.detailedReason && (
-                    <div className={`text-sm mt-1 ${
-                      walletStatus.isEligible ? 'text-green-700' : 'text-orange-700'
-                    }`}>
-                      {walletStatus.detailedReason}
-                    </div>
-                  )}
-                </div>
+                )}
               </div>
             </div>
           </div>
