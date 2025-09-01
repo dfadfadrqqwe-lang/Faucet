@@ -54,6 +54,7 @@ export function useWallet() {
       setWalletStatus(prev => ({
         ...prev,
         transactionCount: data.transactionCount,
+        walletBalance: data.walletBalance,
         isEligible: data.isEligible,
         nextClaimTime: data.nextClaimTime ? new Date(data.nextClaimTime) : undefined,
         eligibilityReason: data.reason,

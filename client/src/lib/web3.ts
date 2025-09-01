@@ -58,7 +58,7 @@ export class WalletService {
             params: [{
               chainId: '0x29a',
               chainName: 'Somnia Testnet',
-              rpcUrls: ['https://rpc.somnia.network'],
+              rpcUrls: ['https://dream-rpc.somnia.network'],
               nativeCurrency: {
                 name: 'SOM',
                 symbol: 'SOM',

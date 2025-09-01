@@ -92,7 +92,7 @@ export function ClaimSection() {
           <h2 className="text-3xl font-bold text-foreground mb-4">Claim Test Tokens</h2>
           <p className="text-muted-foreground text-lg">
             Get Somnia testnet tokens for development and testing. 
-            Requires 98+ transactions and 24-hour cooldown between claims.
+            Requires 98+ transactions, balance under 6 STT, and 24-hour cooldown between claims.
           </p>
         </div>
 
@@ -117,6 +117,12 @@ export function ClaimSection() {
               <span className="text-muted-foreground">Transaction Count:</span>
               <span className="font-semibold" data-testid="text-transaction-count">
                 {walletStatus.transactionCount ?? 'N/A'}
+              </span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-muted-foreground">Wallet Balance:</span>
+              <span className="font-semibold" data-testid="text-wallet-balance">
+                {walletStatus.walletBalance ? `${parseFloat(walletStatus.walletBalance).toFixed(2)} STT` : 'N/A'}
               </span>
             </div>
             <div className="flex justify-between items-center">
@@ -153,7 +159,7 @@ export function ClaimSection() {
             Claim Test Tokens
           </Button>
           <p className="text-sm text-muted-foreground mt-3">
-            You will receive tokens from: 
+            You will receive 0.5 STT from: 
             <span className="font-mono text-xs bg-muted px-2 py-1 rounded ml-1">
               0x9dda8bf548669e939359acce2b61df18dfbb0f88
             </span>

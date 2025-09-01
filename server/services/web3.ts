@@ -5,7 +5,7 @@ export class Web3Service {
   private faucetWallet: ethers.Wallet;
 
   constructor() {
-    const rpcUrl = process.env.SOMNIA_RPC_URL || 'https://rpc.somnia.network';
+    const rpcUrl = process.env.SOMNIA_RPC_URL || 'https://dream-rpc.somnia.network';
     const privateKey = process.env.FAUCET_PRIVATE_KEY;
     
     if (!privateKey) {
@@ -22,6 +22,16 @@ export class Web3Service {
     } catch (error) {
       console.error('Error getting transaction count:', error);
       throw new Error('Failed to get wallet transaction count');
+    }
+  }
+
+  async getWalletBalance(walletAddress: string): Promise<string> {
+    try {
+      const balance = await this.provider.getBalance(walletAddress);
+      return ethers.formatEther(balance);
+    } catch (error) {
+      console.error('Error getting wallet balance:', error);
+      throw new Error('Failed to get wallet balance');
     }
   }
 

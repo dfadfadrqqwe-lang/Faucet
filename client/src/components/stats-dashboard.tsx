@@ -91,7 +91,7 @@ export function StatsDashboard() {
                 <span className="text-muted-foreground">Per Claim</span>
               </div>
               <span className="font-semibold">
-                {faucetStatus?.claimAmount || '10'} SOM
+                {faucetStatus?.claimAmount || '0.5'} STT
               </span>
             </div>
           </div>
@@ -108,6 +108,13 @@ export function StatsDashboard() {
               <div>
                 <div className="font-medium text-foreground">98+ Transactions</div>
                 <div className="text-sm text-muted-foreground">Wallet must have sufficient activity</div>
+              </div>
+            </div>
+            <div className="flex items-start">
+              <span className="w-5 h-5 text-orange-500 mr-3 mt-0.5">💰</span>
+              <div>
+                <div className="font-medium text-foreground">Balance Under 6 STT</div>
+                <div className="text-sm text-muted-foreground">Wallet balance cannot exceed 6 tokens</div>
               </div>
             </div>
             <div className="flex items-start">

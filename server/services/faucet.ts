@@ -2,14 +2,16 @@ import { storage } from '../storage';
 import { web3Service } from './web3';
 
 export class FaucetService {
-  private readonly CLAIM_AMOUNT = "10"; // 10 SOM tokens
+  private readonly CLAIM_AMOUNT = "0.5"; // 0.5 SOM tokens
   private readonly MIN_TRANSACTIONS = 98;
   private readonly COOLDOWN_HOURS = 24;
+  private readonly MAX_BALANCE = 6; // 6 STT maximum balance
 
   async checkEligibility(walletAddress: string): Promise<{
     isEligible: boolean;
     reason?: string;
     transactionCount?: number;
+    walletBalance?: string;
     nextClaimTime?: Date;
   }> {
     // Validate wallet address format
@@ -28,6 +30,19 @@ export class FaucetService {
       };
     }
 
+    // Check wallet balance (must not exceed 6 STT)
+    const walletBalance = await web3Service.getWalletBalance(walletAddress);
+    const balanceNum = parseFloat(walletBalance);
+    
+    if (balanceNum > this.MAX_BALANCE) {
+      return {
+        isEligible: false,
+        reason: `Wallet balance (${balanceNum.toFixed(2)} STT) exceeds maximum allowed (${this.MAX_BALANCE} STT)`,
+        transactionCount,
+        walletBalance,
+      };
+    }
+
     // Check cooldown period
     const eligibility = await storage.getWalletEligibility(walletAddress);
     if (eligibility?.lastClaimAt) {
@@ -39,6 +54,7 @@ export class FaucetService {
           isEligible: false,
           reason: 'Wallet is in cooldown period',
           transactionCount,
+          walletBalance,
           nextClaimTime: cooldownEnd,
         };
       }
@@ -51,7 +67,7 @@ export class FaucetService {
       isEligible: true,
     });
 
-    return { isEligible: true, transactionCount };
+    return { isEligible: true, transactionCount, walletBalance };
   }
 
   async processClaim(walletAddress: string, ipAddress: string): Promise<{

@@ -2,6 +2,7 @@ export interface WalletStatus {
   connected: boolean;
   address?: string;
   transactionCount?: number;
+  walletBalance?: string;
   isEligible?: boolean;
   nextClaimTime?: Date;
   eligibilityReason?: string;
