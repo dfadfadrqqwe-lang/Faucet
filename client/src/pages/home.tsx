@@ -11,7 +11,7 @@ import { Stats } from "@/types/faucet";
 export default function Home() {
   const { data: stats, isLoading } = useQuery<Stats>({
     queryKey: ['/api/stats'],
-    refetchInterval: 30000,
+    refetchInterval: 500, // Refresh every 0.5 seconds
   });
 
   const formatNumber = (num: number) => {

@@ -2,10 +2,13 @@ import { storage } from '../storage';
 import { web3Service } from './web3';
 
 export class FaucetService {
-  private readonly CLAIM_AMOUNT = "0.5"; // 0.5 SOM tokens
+  private readonly CLAIM_AMOUNT_REGULAR = "0.5"; // 0.5 STT tokens
+  private readonly CLAIM_AMOUNT_VIP = "2"; // 2 STT tokens for VIP
   private readonly MIN_TRANSACTIONS = 98;
+  private readonly VIP_TRANSACTIONS = 300; // VIP tier threshold
   private readonly COOLDOWN_HOURS = 24;
-  private readonly MAX_BALANCE = 6; // 6 STT maximum balance
+  private readonly MAX_BALANCE = 6; // 6 STT maximum balance for regular users
+  private readonly VIP_MAX_BALANCE = 100; // 100 STT maximum balance for VIP users
 
   async checkEligibility(walletAddress: string): Promise<{
     isEligible: boolean;
@@ -13,33 +16,48 @@ export class FaucetService {
     transactionCount?: number;
     walletBalance?: string;
     nextClaimTime?: Date;
+    isVip?: boolean;
+    claimAmount?: string;
+    detailedReason?: string;
   }> {
     // Validate wallet address format
     if (!web3Service.validateWalletAddress(walletAddress)) {
       return { isEligible: false, reason: 'Invalid wallet address format' };
     }
 
-    // Check transaction count
+    // Check transaction count and determine tier
     const transactionCount = await web3Service.getWalletTransactionCount(walletAddress);
+    const isVip = transactionCount >= this.VIP_TRANSACTIONS;
+    const claimAmount = isVip ? this.CLAIM_AMOUNT_VIP : this.CLAIM_AMOUNT_REGULAR;
     
     if (transactionCount < this.MIN_TRANSACTIONS) {
+      const needed = this.MIN_TRANSACTIONS - transactionCount;
       return {
         isEligible: false,
-        reason: `Wallet needs ${this.MIN_TRANSACTIONS - transactionCount} more transactions`,
+        reason: `Need ${needed} more transactions (${transactionCount}/${this.MIN_TRANSACTIONS})`,
+        detailedReason: `Your wallet has ${transactionCount} transactions but needs at least ${this.MIN_TRANSACTIONS} to be eligible for the faucet. Please make ${needed} more transactions and try again.`,
         transactionCount,
+        isVip: false,
+        claimAmount: this.CLAIM_AMOUNT_REGULAR,
       };
     }
 
-    // Check wallet balance (must not exceed 6 STT)
+    // Check wallet balance with different limits for VIP and regular users
     const walletBalance = await web3Service.getWalletBalance(walletAddress);
     const balanceNum = parseFloat(walletBalance);
+    const maxAllowed = isVip ? this.VIP_MAX_BALANCE : this.MAX_BALANCE;
     
-    if (balanceNum > this.MAX_BALANCE) {
+    if (balanceNum > maxAllowed) {
       return {
         isEligible: false,
-        reason: `Wallet balance (${balanceNum.toFixed(2)} STT) exceeds maximum allowed (${this.MAX_BALANCE} STT)`,
+        reason: `Balance too high: ${balanceNum.toFixed(2)}/${maxAllowed} STT`,
+        detailedReason: isVip 
+          ? `VIP wallets (300+ transactions) can have up to ${this.VIP_MAX_BALANCE} STT, but your wallet has ${balanceNum.toFixed(2)} STT. Please use some tokens first.`
+          : `Regular wallets (98-299 transactions) can have up to ${this.MAX_BALANCE} STT, but your wallet has ${balanceNum.toFixed(2)} STT. Please use some tokens first.`,
         transactionCount,
         walletBalance,
+        isVip,
+        claimAmount,
       };
     }
 
@@ -50,11 +68,15 @@ export class FaucetService {
       cooldownEnd.setHours(cooldownEnd.getHours() + this.COOLDOWN_HOURS);
       
       if (new Date() < cooldownEnd) {
+        const hoursLeft = Math.ceil((cooldownEnd.getTime() - new Date().getTime()) / (1000 * 60 * 60));
         return {
           isEligible: false,
-          reason: 'Wallet is in cooldown period',
+          reason: `Cooldown: ${hoursLeft}h remaining`,
+          detailedReason: `You can claim again in ${hoursLeft} hour(s). Each wallet can only claim once every 24 hours to prevent abuse.`,
           transactionCount,
           walletBalance,
+          isVip,
+          claimAmount,
           nextClaimTime: cooldownEnd,
         };
       }
@@ -67,7 +89,17 @@ export class FaucetService {
       isEligible: true,
     });
 
-    return { isEligible: true, transactionCount, walletBalance };
+    return { 
+      isEligible: true, 
+      transactionCount, 
+      walletBalance,
+      isVip,
+      claimAmount,
+      reason: isVip ? `VIP Eligible: Claim ${claimAmount} STT` : `Eligible: Claim ${claimAmount} STT`,
+      detailedReason: isVip 
+        ? `Congratulations! Your wallet qualifies for VIP status with ${transactionCount} transactions. You can claim ${claimAmount} STT.`
+        : `Your wallet is eligible to claim ${claimAmount} STT with ${transactionCount} transactions.`
+    };
   }
 
   async processClaim(walletAddress: string, ipAddress: string): Promise<{
@@ -83,22 +115,23 @@ export class FaucetService {
         return { success: false, error: eligibilityCheck.reason };
       }
 
-      // Check faucet balance
+      // Check faucet balance with dynamic claim amount
+      const claimAmount = eligibilityCheck.claimAmount || this.CLAIM_AMOUNT_REGULAR;
       const faucetBalance = await web3Service.getFaucetBalance();
-      if (parseFloat(faucetBalance) < parseFloat(this.CLAIM_AMOUNT)) {
+      if (parseFloat(faucetBalance) < parseFloat(claimAmount)) {
         return { success: false, error: 'Insufficient faucet balance' };
       }
 
       // Create claim record
       const claim = await storage.createClaim({
         walletAddress,
-        amount: this.CLAIM_AMOUNT,
+        amount: claimAmount,
         ipAddress,
       });
 
       try {
         // Send tokens
-        const transactionHash = await web3Service.sendTokens(walletAddress, this.CLAIM_AMOUNT);
+        const transactionHash = await web3Service.sendTokens(walletAddress, claimAmount);
         
         // Update claim status
         await storage.updateClaimStatus(claim.id, 'success', transactionHash);

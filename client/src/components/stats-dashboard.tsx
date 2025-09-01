@@ -6,12 +6,12 @@ import { Stats, FaucetStatus } from "@/types/faucet";
 export function StatsDashboard() {
   const { data: stats, isLoading: statsLoading } = useQuery<Stats>({
     queryKey: ['/api/stats'],
-    refetchInterval: 30000, // Refresh every 30 seconds
+    refetchInterval: 500, // Refresh every 0.5 seconds
   });
 
   const { data: faucetStatus, isLoading: statusLoading } = useQuery<FaucetStatus>({
     queryKey: ['/api/faucet/status'],
-    refetchInterval: 30000,
+    refetchInterval: 500, // Refresh every 0.5 seconds
   });
 
   const formatNumber = (num: number) => {
@@ -107,14 +107,21 @@ export function StatsDashboard() {
               <CheckCircle className="w-5 h-5 text-green-500 mr-3 mt-0.5" />
               <div>
                 <div className="font-medium text-foreground">98+ Transactions</div>
-                <div className="text-sm text-muted-foreground">Wallet must have sufficient activity</div>
+                <div className="text-sm text-muted-foreground">Minimum activity required for any claims</div>
               </div>
             </div>
             <div className="flex items-start">
-              <span className="w-5 h-5 text-orange-500 mr-3 mt-0.5">💰</span>
+              <span className="w-5 h-5 text-blue-500 mr-3 mt-0.5">👤</span>
               <div>
-                <div className="font-medium text-foreground">Balance Under 6 STT</div>
-                <div className="text-sm text-muted-foreground">Wallet balance cannot exceed 6 tokens</div>
+                <div className="font-medium text-foreground">Regular Users (98-299 tx)</div>
+                <div className="text-sm text-muted-foreground">0.5 STT per claim, balance ≤6 STT</div>
+              </div>
+            </div>
+            <div className="flex items-start">
+              <span className="w-5 h-5 text-purple-500 mr-3 mt-0.5">⭐</span>
+              <div>
+                <div className="font-medium text-foreground">VIP Users (300+ tx)</div>
+                <div className="text-sm text-muted-foreground">2 STT per claim, balance ≤100 STT</div>
               </div>
             </div>
             <div className="flex items-start">

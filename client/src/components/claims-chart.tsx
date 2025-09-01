@@ -12,7 +12,7 @@ export function ClaimsChart() {
 
   const { data: chartData, isLoading } = useQuery<ChartData[]>({
     queryKey: ['/api/stats/chart', { days: parseInt(period) }],
-    refetchInterval: 60000, // Refresh every minute
+    refetchInterval: 1000, // Refresh every second
   });
 
   const handleExport = () => {

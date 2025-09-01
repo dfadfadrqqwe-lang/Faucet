@@ -6,6 +6,9 @@ export interface WalletStatus {
   isEligible?: boolean;
   nextClaimTime?: Date;
   eligibilityReason?: string;
+  detailedReason?: string;
+  isVip?: boolean;
+  claimAmount?: string;
 }
 
 export interface FaucetStatus {

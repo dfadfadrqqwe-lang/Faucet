@@ -58,6 +58,9 @@ export function useWallet() {
         isEligible: data.isEligible,
         nextClaimTime: data.nextClaimTime ? new Date(data.nextClaimTime) : undefined,
         eligibilityReason: data.reason,
+        detailedReason: data.detailedReason,
+        isVip: data.isVip,
+        claimAmount: data.claimAmount,
       }));
     },
     onError: (error) => {

@@ -92,7 +92,7 @@ export function ClaimSection() {
           <h2 className="text-3xl font-bold text-foreground mb-4">Claim Test Tokens</h2>
           <p className="text-muted-foreground text-lg">
             Get Somnia testnet tokens for development and testing. 
-            Requires 98+ transactions, balance under 6 STT, and 24-hour cooldown between claims.
+            Regular users (98-299 tx): 0.5 STT, balance ≤6 STT. VIP users (300+ tx): 2 STT, balance ≤100 STT. 24-hour cooldown applies.
           </p>
         </div>
 
@@ -125,6 +125,14 @@ export function ClaimSection() {
                 {walletStatus.walletBalance ? `${parseFloat(walletStatus.walletBalance).toFixed(2)} STT` : 'N/A'}
               </span>
             </div>
+            {walletStatus.connected && (
+              <div className="flex justify-between items-center">
+                <span className="text-muted-foreground">User Tier:</span>
+                <span className={`font-semibold ${walletStatus.isVip ? 'text-purple-600' : 'text-blue-600'}`} data-testid="text-user-tier">
+                  {walletStatus.isVip ? '🌟 VIP User' : '👤 Regular User'}
+                </span>
+              </div>
+            )}
             <div className="flex justify-between items-center">
               <span className="text-muted-foreground">Eligibility:</span>
               <div className="flex items-center">
@@ -159,7 +167,7 @@ export function ClaimSection() {
             Claim Test Tokens
           </Button>
           <p className="text-sm text-muted-foreground mt-3">
-            You will receive 0.5 STT from: 
+            You will receive {walletStatus.claimAmount || '0.5'} STT from: 
             <span className="font-mono text-xs bg-muted px-2 py-1 rounded ml-1">
               0x9dda8bf548669e939359acce2b61df18dfbb0f88
             </span>
@@ -190,12 +198,36 @@ export function ClaimSection() {
           </div>
         )}
 
-        {/* Eligibility reason */}
-        {walletStatus.connected && !walletStatus.isEligible && walletStatus.eligibilityReason && (
-          <div className="mt-4 text-center">
-            <p className="text-sm text-muted-foreground">
-              {walletStatus.eligibilityReason}
-            </p>
+        {/* Enhanced Eligibility Feedback */}
+        {walletStatus.connected && walletStatus.eligibilityReason && (
+          <div className="mt-6">
+            <div className={`rounded-lg p-4 border ${
+              walletStatus.isEligible 
+                ? 'bg-green-50 border-green-200' 
+                : 'bg-orange-50 border-orange-200'
+            }`}>
+              <div className="flex items-start">
+                <div className={`w-5 h-5 mt-0.5 mr-3 ${
+                  walletStatus.isEligible ? 'text-green-500' : 'text-orange-500'
+                }`}>
+                  {walletStatus.isEligible ? '✅' : '⚠️'}
+                </div>
+                <div className="flex-1">
+                  <div className={`font-medium ${
+                    walletStatus.isEligible ? 'text-green-800' : 'text-orange-800'
+                  }`}>
+                    {walletStatus.eligibilityReason}
+                  </div>
+                  {walletStatus.detailedReason && (
+                    <div className={`text-sm mt-1 ${
+                      walletStatus.isEligible ? 'text-green-700' : 'text-orange-700'
+                    }`}>
+                      {walletStatus.detailedReason}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </CardContent>

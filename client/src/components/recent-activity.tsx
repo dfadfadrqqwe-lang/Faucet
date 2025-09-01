@@ -7,7 +7,7 @@ import { ExternalLink } from "lucide-react";
 export function RecentActivity() {
   const { data: recentClaims, isLoading } = useQuery<RecentClaim[]>({
     queryKey: ['/api/claims/recent'],
-    refetchInterval: 30000, // Refresh every 30 seconds
+    refetchInterval: 500, // Refresh every 0.5 seconds
   });
 
   const formatTimeAgo = (dateString: string) => {
