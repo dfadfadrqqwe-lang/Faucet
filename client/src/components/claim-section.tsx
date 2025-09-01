@@ -29,9 +29,14 @@ export function ClaimSection() {
       setLastClaimResult(data);
       if (data.success) {
         toast({
-          title: "Tokens Claimed Successfully!",
-          description: `Transaction hash: ${data.transactionHash?.slice(0, 10)}...`,
+          title: "Successful",
+          description: "Tokens claimed successfully!",
         });
+        
+        // Hide the success message after 10 seconds
+        setTimeout(() => {
+          setLastClaimResult(null);
+        }, 10000);
         
         // Refresh eligibility and stats
         if (walletStatus.address) {
@@ -134,10 +139,7 @@ export function ClaimSection() {
             {lastClaimResult.success ? (
               <div className="bg-green-50 border border-green-200 rounded-lg p-6 text-center" data-testid="message-success">
                 <CheckCircle className="w-8 h-8 text-green-500 mx-auto mb-3" />
-                <div className="text-green-700 font-medium mb-2">Tokens claimed successfully!</div>
-                <div className="font-mono text-sm bg-green-100 px-4 py-2 rounded inline-block">
-                  {lastClaimResult.transactionHash}
-                </div>
+                <div className="text-green-700 font-medium text-xl">Successful</div>
               </div>
             ) : (
               <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center" data-testid="message-error">

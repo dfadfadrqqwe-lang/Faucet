@@ -84,6 +84,14 @@ export function useWallet() {
         if (address) {
           setWalletStatus(prev => ({ ...prev, connected: true, address }));
           await checkEligibility(address);
+          
+          // Set up periodic eligibility checks every 30 seconds to ensure database sync
+          const intervalId = setInterval(() => {
+            checkEligibility(address);
+          }, 30000);
+          
+          // Cleanup interval when component unmounts or wallet changes
+          return () => clearInterval(intervalId);
         }
       } catch (error) {
         // Silently fail auto-connect

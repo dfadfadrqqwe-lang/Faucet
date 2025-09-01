@@ -83,19 +83,20 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getClaimsByWallet(walletAddress: string, since?: Date): Promise<Claim[]> {
-    const query = db
+    if (since) {
+      return db
+        .select()
+        .from(claims)
+        .where(and(
+          eq(claims.walletAddress, walletAddress),
+          gte(claims.createdAt, since)
+        ));
+    }
+    
+    return db
       .select()
       .from(claims)
       .where(eq(claims.walletAddress, walletAddress));
-    
-    if (since) {
-      return query.where(and(
-        eq(claims.walletAddress, walletAddress),
-        gte(claims.createdAt, since)
-      ));
-    }
-    
-    return query;
   }
 
   async getRecentClaims(limit = 20): Promise<Claim[]> {
@@ -114,20 +115,28 @@ export class DatabaseStorage implements IStorage {
     return eligibility || undefined;
   }
 
-  async upsertWalletEligibility(eligibility: InsertWalletEligibility & { walletAddress: string; updateLastClaim?: boolean }): Promise<WalletEligibility> {
+  async upsertWalletEligibility(eligibility: InsertWalletEligibility & { walletAddress: string }): Promise<WalletEligibility> {
     const updateSet: any = {
       transactionCount: eligibility.transactionCount,
       isEligible: eligibility.isEligible,
       lastChecked: new Date(),
     };
     
-    if (eligibility.updateLastClaim) {
-      updateSet.lastClaimAt = new Date();
+    // If lastClaimAt is provided, include it in the update
+    if (eligibility.lastClaimAt) {
+      updateSet.lastClaimAt = eligibility.lastClaimAt;
     }
+    
+    const insertData = {
+      walletAddress: eligibility.walletAddress,
+      transactionCount: eligibility.transactionCount,
+      isEligible: eligibility.isEligible,
+      lastClaimAt: eligibility.lastClaimAt || null,
+    };
     
     const [result] = await db
       .insert(walletEligibility)
-      .values(eligibility)
+      .values(insertData)
       .onConflictDoUpdate({
         target: walletEligibility.walletAddress,
         set: updateSet,

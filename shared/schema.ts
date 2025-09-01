@@ -54,6 +54,7 @@ export const insertWalletEligibilitySchema = createInsertSchema(walletEligibilit
   walletAddress: true,
   transactionCount: true,
   isEligible: true,
+  lastClaimAt: true,
 });
 
 export const insertFaucetStatsSchema = createInsertSchema(faucetStats).pick({

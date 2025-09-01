@@ -106,17 +106,45 @@ export class FaucetService {
     error?: string;
   }> {
     try {
-      // Check eligibility first
+      console.log('🔒 Security Checkpoint 1: Validating wallet address format');
+      if (!walletAddress.match(/^0x[a-fA-F0-9]{40}$/)) {
+        return { success: false, error: 'Invalid wallet address format' };
+      }
+
+      console.log('🔒 Security Checkpoint 2: Checking wallet eligibility');
       const eligibilityCheck = await this.checkEligibility(walletAddress);
       if (!eligibilityCheck.isEligible) {
         return { success: false, error: eligibilityCheck.reason };
       }
 
-      // Check faucet balance with dynamic claim amount
+      console.log('🔒 Security Checkpoint 3: Verifying cooldown period');
+      // Double-check cooldown in claim process
+      const eligibility = await storage.getWalletEligibility(walletAddress);
+      if (eligibility?.lastClaimAt) {
+        const cooldownEnd = new Date(eligibility.lastClaimAt);
+        cooldownEnd.setHours(cooldownEnd.getHours() + this.COOLDOWN_HOURS);
+        if (new Date() < cooldownEnd) {
+          return { success: false, error: 'Please wait before making another claim' };
+        }
+      }
+
+      console.log('🔒 Security Checkpoint 4: Verifying faucet balance');
       const claimAmount = eligibilityCheck.claimAmount || this.CLAIM_AMOUNT_REGULAR;
       const faucetBalance = await web3Service.getFaucetBalance();
       if (parseFloat(faucetBalance) < parseFloat(claimAmount)) {
         return { success: false, error: 'Insufficient faucet balance' };
+      }
+
+      console.log('🔒 Security Checkpoint 5: Checking for duplicate claim attempts');
+      // Check if there's any pending claim for this wallet
+      const recentClaims = await storage.getRecentClaims();
+      const pendingClaim = recentClaims.find(claim => 
+        claim.walletAddress === walletAddress && 
+        claim.status === 'pending' &&
+        new Date().getTime() - new Date(claim.createdAt).getTime() < 300000 // 5 minutes
+      );
+      if (pendingClaim) {
+        return { success: false, error: 'A claim is already being processed for this wallet' };
       }
 
       // Create claim record
@@ -133,12 +161,12 @@ export class FaucetService {
         // Update claim status
         await storage.updateClaimStatus(claim.id, 'success', transactionHash);
         
-        // Update last claim time with cooldown
+        // Update last claim time with cooldown - CRITICAL FOR PERSISTENCE
         await storage.upsertWalletEligibility({
           walletAddress,
           transactionCount: eligibilityCheck.transactionCount!,
           isEligible: false, // Set to false to enforce cooldown
-          updateLastClaim: true, // This will set lastClaimAt to current time
+          lastClaimAt: new Date(), // Explicitly set the claim timestamp
         });
 
         // Update daily stats
