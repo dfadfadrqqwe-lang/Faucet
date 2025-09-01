@@ -1,7 +1,8 @@
 import { WalletConnection } from "@/components/wallet-connection";
 import { ClaimSection } from "@/components/claim-section";
-import { Card, CardContent } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "wouter";
+import { BarChart3 } from "lucide-react";
 import { Stats } from "@/types/faucet";
 
 export default function Home() {
@@ -45,6 +46,10 @@ export default function Home() {
                 <span className="w-2 h-2 bg-green-500 rounded-full"></span>
                 <span>Network: Somnia Testnet</span>
               </div>
+              <Link href="/stats" className="text-muted-foreground hover:text-foreground transition-colors flex items-center space-x-2">
+                <BarChart3 className="w-4 h-4" />
+                <span>Stats</span>
+              </Link>
               <WalletConnection />
             </div>
           </div>

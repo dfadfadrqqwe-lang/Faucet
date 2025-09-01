@@ -90,10 +90,9 @@ export function ClaimSection() {
       <CardContent className="p-8">
         <div className="text-center mb-12">
           <h2 className="text-4xl font-bold text-foreground mb-6">Claim Test Tokens</h2>
-          <div className="text-lg text-muted-foreground space-y-2">
-            <p><span className="font-semibold">Regular-</span> 98&lt;299tx</p>
-            <p><span className="font-semibold">VIP users</span> 300+</p>
-          </div>
+          <p className="text-lg text-muted-foreground">
+            Get test tokens for development and testing on Somnia blockchain
+          </p>
         </div>
 
 

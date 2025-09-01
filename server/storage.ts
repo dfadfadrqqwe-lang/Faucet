@@ -114,17 +114,23 @@ export class DatabaseStorage implements IStorage {
     return eligibility || undefined;
   }
 
-  async upsertWalletEligibility(eligibility: InsertWalletEligibility & { walletAddress: string }): Promise<WalletEligibility> {
+  async upsertWalletEligibility(eligibility: InsertWalletEligibility & { walletAddress: string; updateLastClaim?: boolean }): Promise<WalletEligibility> {
+    const updateSet: any = {
+      transactionCount: eligibility.transactionCount,
+      isEligible: eligibility.isEligible,
+      lastChecked: new Date(),
+    };
+    
+    if (eligibility.updateLastClaim) {
+      updateSet.lastClaimAt = new Date();
+    }
+    
     const [result] = await db
       .insert(walletEligibility)
       .values(eligibility)
       .onConflictDoUpdate({
         target: walletEligibility.walletAddress,
-        set: {
-          transactionCount: eligibility.transactionCount,
-          isEligible: eligibility.isEligible,
-          lastChecked: new Date(),
-        },
+        set: updateSet,
       })
       .returning();
     return result;

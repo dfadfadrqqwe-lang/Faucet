@@ -136,22 +136,13 @@ export class FaucetService {
         // Update claim status
         await storage.updateClaimStatus(claim.id, 'success', transactionHash);
         
-        // Update last claim time
+        // Update last claim time with cooldown
         await storage.upsertWalletEligibility({
           walletAddress,
           transactionCount: eligibilityCheck.transactionCount!,
           isEligible: false, // Set to false to enforce cooldown
+          updateLastClaim: true, // This will set lastClaimAt to current time
         });
-
-        // Update last claim time specifically
-        const eligibility = await storage.getWalletEligibility(walletAddress);
-        if (eligibility) {
-          await storage.upsertWalletEligibility({
-            walletAddress,
-            transactionCount: eligibility.transactionCount,
-            isEligible: false,
-          });
-        }
 
         // Update daily stats
         await this.updateDailyStats();
