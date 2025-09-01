@@ -3,12 +3,12 @@ import { web3Service } from './web3';
 
 export class FaucetService {
   private readonly CLAIM_AMOUNT_REGULAR = "0.5"; // 0.5 STT tokens
-  private readonly CLAIM_AMOUNT_VIP = "2"; // 2 STT tokens for VIP
+  private readonly CLAIM_AMOUNT_VIP = "0.5"; // 0.5 STT tokens for VIP (same as regular)
   private readonly MIN_TRANSACTIONS = 98;
-  private readonly VIP_TRANSACTIONS = 300; // VIP tier threshold
+  private readonly VIP_TRANSACTIONS = 1000; // VIP tier threshold
   private readonly COOLDOWN_HOURS = 24;
   private readonly MAX_BALANCE = 6; // 6 STT maximum balance for regular users
-  private readonly VIP_MAX_BALANCE = 100; // 100 STT maximum balance for VIP users
+  private readonly VIP_MAX_BALANCE = 200; // 200 STT maximum balance for VIP users
 
   async checkEligibility(walletAddress: string): Promise<{
     isEligible: boolean;
@@ -52,8 +52,8 @@ export class FaucetService {
         isEligible: false,
         reason: `Balance too high: ${balanceNum.toFixed(2)}/${maxAllowed} STT`,
         detailedReason: isVip 
-          ? `VIP wallets (300+ transactions) can have up to ${this.VIP_MAX_BALANCE} STT, but your wallet has ${balanceNum.toFixed(2)} STT. Please use some tokens first.`
-          : `Regular wallets (98-299 transactions) can have up to ${this.MAX_BALANCE} STT, but your wallet has ${balanceNum.toFixed(2)} STT. Please use some tokens first.`,
+          ? `VIP wallets (1000+ transactions) can have up to ${this.VIP_MAX_BALANCE} STT, but your wallet has ${balanceNum.toFixed(2)} STT. Please use some tokens first.`
+          : `Regular wallets (98-999 transactions) can have up to ${this.MAX_BALANCE} STT, but your wallet has ${balanceNum.toFixed(2)} STT. Please use some tokens first.`,
         transactionCount,
         walletBalance,
         isVip,
@@ -197,14 +197,14 @@ export class FaucetService {
       
       return {
         balance,
-        status: balanceNum < parseFloat(this.CLAIM_AMOUNT) * 10 ? 'low_balance' : 'active',
-        claimAmount: this.CLAIM_AMOUNT,
+        status: balanceNum < parseFloat(this.CLAIM_AMOUNT_REGULAR) * 10 ? 'low_balance' : 'active',
+        claimAmount: this.CLAIM_AMOUNT_REGULAR,
       };
     } catch (error) {
       return {
         balance: '0',
         status: 'error',
-        claimAmount: this.CLAIM_AMOUNT,
+        claimAmount: this.CLAIM_AMOUNT_REGULAR,
       };
     }
   }

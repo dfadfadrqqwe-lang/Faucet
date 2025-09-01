@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent } from "@/components/ui/card";
-import { TrendingUp, Users, Calendar, Coins, Trophy, ArrowLeft } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { TrendingUp, Users, Calendar, Coins, Trophy, ArrowLeft, Activity, BarChart3 } from "lucide-react";
 import { Link } from "wouter";
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, BarChart, Bar } from "recharts";
 import { Stats } from "@/types/faucet";
 
 interface LeaderboardEntry {
@@ -20,6 +21,11 @@ export default function StatsPage() {
   const { data: leaderboard, isLoading: leaderboardLoading } = useQuery<LeaderboardEntry[]>({
     queryKey: ['/api/leaderboard'],
     refetchInterval: 10000,
+  });
+
+  const { data: chartData, isLoading: chartLoading } = useQuery({
+    queryKey: ['/api/stats/chart'],
+    refetchInterval: 30000,
   });
 
   const formatNumber = (num: number) => {
@@ -126,6 +132,95 @@ export default function StatsPage() {
                 <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
                   <Coins className="w-6 h-6 text-orange-600" />
                 </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Charts */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          <Card className="bg-card shadow-sm">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center text-lg">
+                <Activity className="w-5 h-5 mr-2 text-blue-600" />
+                Daily Claims
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-[200px]">
+                {chartLoading ? (
+                  <div className="flex items-center justify-center h-full text-muted-foreground">
+                    Loading chart...
+                  </div>
+                ) : (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={Array.isArray(chartData) ? chartData : []}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis 
+                        dataKey="date" 
+                        stroke="hsl(var(--muted-foreground))"
+                        fontSize={12}
+                      />
+                      <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                      <Tooltip 
+                        contentStyle={{
+                          backgroundColor: 'hsl(var(--card))',
+                          border: '1px solid hsl(var(--border))',
+                          borderRadius: '6px'
+                        }}
+                      />
+                      <Area 
+                        type="monotone" 
+                        dataKey="totalClaims" 
+                        stroke="hsl(var(--primary))" 
+                        fill="hsl(var(--primary))" 
+                        fillOpacity={0.2}
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-card shadow-sm">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center text-lg">
+                <BarChart3 className="w-5 h-5 mr-2 text-green-600" />
+                Tokens Distributed
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-[200px]">
+                {chartLoading ? (
+                  <div className="flex items-center justify-center h-full text-muted-foreground">
+                    Loading chart...
+                  </div>
+                ) : (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={Array.isArray(chartData) ? chartData : []}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis 
+                        dataKey="date" 
+                        stroke="hsl(var(--muted-foreground))"
+                        fontSize={12}
+                      />
+                      <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                      <Tooltip 
+                        contentStyle={{
+                          backgroundColor: 'hsl(var(--card))',
+                          border: '1px solid hsl(var(--border))',
+                          borderRadius: '6px'
+                        }}
+                      />
+                      <Bar 
+                        dataKey="tokensDistributed" 
+                        fill="hsl(var(--primary))" 
+                        opacity={0.8}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                )}
               </div>
             </CardContent>
           </Card>

@@ -86,11 +86,14 @@ export function ClaimSection() {
   const StatusIcon = eligibilityStatus.icon;
 
   return (
-    <Card className="bg-card shadow-sm">
-      <CardContent className="p-8">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold text-foreground mb-6">Claim Test Tokens</h2>
-          <p className="text-lg text-muted-foreground">
+    <Card className="bg-card shadow-lg border-0">
+      <CardContent className="p-12">
+        <div className="text-center mb-16">
+          <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
+            <Coins className="w-8 h-8 text-white" />
+          </div>
+          <h2 className="text-5xl font-bold text-foreground mb-6 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Claim Test Tokens</h2>
+          <p className="text-xl text-muted-foreground max-w-md mx-auto">
             Get test tokens for development and testing on Somnia blockchain
           </p>
         </div>
@@ -98,11 +101,11 @@ export function ClaimSection() {
 
         {/* Wallet Status */}
         {walletStatus.connected && (
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center space-x-3 bg-muted rounded-full px-6 py-3">
-              <StatusIcon className={`w-5 h-5 ${eligibilityStatus.color}`} />
-              <span className={`font-medium ${eligibilityStatus.color}`} data-testid="text-eligibility-status">
-                {walletStatus.isVip ? 'VIP User' : 'Regular User'} - {eligibilityStatus.text}
+          <div className="text-center mb-12">
+            <div className="inline-flex items-center space-x-3 bg-muted/50 backdrop-blur-sm rounded-2xl px-8 py-4 border border-border/50">
+              <StatusIcon className={`w-6 h-6 ${eligibilityStatus.color}`} />
+              <span className={`font-semibold ${eligibilityStatus.color} text-lg`} data-testid="text-eligibility-status">
+                {eligibilityStatus.text}
               </span>
             </div>
           </div>
@@ -113,15 +116,15 @@ export function ClaimSection() {
           <Button
             onClick={() => claimMutation.mutate()}
             disabled={!walletStatus.connected || !walletStatus.isEligible || claimMutation.isPending || (walletStatus.nextClaimTime && new Date() < walletStatus.nextClaimTime)}
-            className="bg-primary text-primary-foreground px-12 py-6 text-xl font-semibold hover:bg-primary/90 disabled:opacity-50 min-w-[200px]"
+            className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-16 py-8 text-2xl font-bold rounded-2xl shadow-xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:transform-none min-w-[280px]"
             data-testid="button-claim-tokens"
           >
             {claimMutation.isPending ? (
-              <Loader2 className="w-6 h-6 mr-3 animate-spin" />
+              <Loader2 className="w-8 h-8 mr-4 animate-spin" />
             ) : (
-              <Coins className="w-6 h-6 mr-3" />
+              <Coins className="w-8 h-8 mr-4" />
             )}
-            Claim Tokens
+            Claim 0.5 STT
           </Button>
         </div>
 
